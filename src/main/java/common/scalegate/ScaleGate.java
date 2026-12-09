@@ -36,6 +36,9 @@ public interface ScaleGate<T extends Comparable<? super T>> {
     // by any thread after this method has been invoked
     void letItFlush();
 
+    // Called once a writer will not add any more tuples: its latest tuple no longer needs to be held back
+    void letWriterFlush(int writerID);
+
     boolean hasBeenEmptied();
 
 }

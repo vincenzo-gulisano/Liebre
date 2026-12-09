@@ -62,7 +62,7 @@ public class UnionOperator<T> extends AbstractOperator<T, T> {
     }
     if (finishedInputs == getInputs().size()) {
       flush();
-      output.flush();
+      output.flush(getIndex());
       return;
     }
   }

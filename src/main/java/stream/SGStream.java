@@ -30,6 +30,8 @@ public class SGStream<T extends Comparable<? super T>> extends AbstractStream<T>
   private Map<Integer, Integer> producerMapping = new HashMap<>();
   private Map<Integer, Integer> consumerMapping = new HashMap<>();
   private volatile boolean isFlushed = false;
+  private final boolean[] flushedWriters;
+  private int flushedWritersCount = 0;
 
   private final Backoff readBackoff;
 
@@ -51,6 +53,7 @@ public class SGStream<T extends Comparable<? super T>> extends AbstractStream<T>
 
     barrier = new TuplesFromAll();
     barrier.setSize(writers);
+    flushedWriters = new boolean[writers];
 
     this.readBackoff = backoff.newInstance();
   }
@@ -138,6 +141,26 @@ public class SGStream<T extends Comparable<? super T>> extends AbstractStream<T>
   public void flush() {
     this.sg.letItFlush();
     isFlushed = true;
+  }
+
+  /**
+   * Flushes one writer: its latest tuple is released and it no longer blocks the start barrier, so
+   * a writer that never adds a tuple does not stall the readers. The stream is flushed only once
+   * every writer has flushed.
+   */
+  @Override
+  public synchronized void flush(int producerIndex) {
+    int writer = producerMapping.get(producerIndex);
+    if (flushedWriters[writer]) {
+      return;
+    }
+    flushedWriters[writer] = true;
+    flushedWritersCount++;
+    barrier.receivedTupleFrom(writer);
+    sg.letWriterFlush(writer);
+    if (flushedWritersCount == flushedWriters.length) {
+      isFlushed = true;
+    }
   }
 
   @Override

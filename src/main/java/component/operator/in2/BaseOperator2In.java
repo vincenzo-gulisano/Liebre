@@ -87,6 +87,6 @@ public abstract class BaseOperator2In<IN, IN2, OUT> extends AbstractOperator2In<
 
   @Override
   protected void flushAction() {
-    getOutput().flush();
+    getOutput().flush(getIndex());
   }
 }

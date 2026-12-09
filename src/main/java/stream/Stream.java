@@ -59,6 +59,15 @@ public interface Stream<T> extends Active, Named {
 
   void flush();
 
+  /**
+   * Called by a producer when it will not add any more tuples. Streams with a single producer
+   * treat it as {@link #flush()}; streams with several producers (e.g. {@link SGStream}) finish
+   * only once every producer has flushed.
+   */
+  default void flush(int producerIndex) {
+    flush();
+  }
+
   void clear();
 
   boolean isFlushed();

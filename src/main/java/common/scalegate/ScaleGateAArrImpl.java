@@ -91,6 +91,11 @@ public class ScaleGateAArrImpl<T extends Comparable<T>> implements ScaleGate<T> 
   }
 
   @Override
+  public void letWriterFlush(int writerID) {
+    getWriterLocal(writerID).written = tail;
+  }
+
+  @Override
   public boolean hasBeenEmptied() {
       for (int i = 0; i < numberOfReaders; i++)
           if (getReaderLocal(i).localHead.getNext(0) != tail)
