@@ -73,7 +73,7 @@ public class HashBasedRouterOperator<T extends RichTuple> extends AbstractOperat
     if (inTuple != null) {
       increaseTuplesRead();
       increaseTuplesWritten();
-      int i = (int) (inTuple.getKey().hashCode() % outArray.length);
+      int i = Math.floorMod(inTuple.getKey().hashCode(), outArray.length);
       outArray[i].addTuple(inTuple, getIndex());
     }
   }
