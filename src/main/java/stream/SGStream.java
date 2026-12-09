@@ -80,8 +80,10 @@ public class SGStream<T extends Comparable<? super T>> extends AbstractStream<T>
 
   @Override
   public void doAddTuple(T tuple, int producerIndex) {
-    barrier.receivedTupleFrom(producerMapping.get(producerIndex));
+    // Add the tuple before marking the writer at the barrier: readers may start only once every
+    // writer has a tuple in the ScaleGate that holds back later tuples (see ScaleGate#addTuple).
     sg.addTuple(tuple, producerMapping.get(producerIndex));
+    barrier.receivedTupleFrom(producerMapping.get(producerIndex));
   }
 
   @Override
